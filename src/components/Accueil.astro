@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Scent from './Scent.astro';
+import Vie from './Vie.astro';
+import { t, accueil, lienProjet } from '../data/textes.js';
+import { projets, etabliSansPage, nomDe } from '../data/projets.js';
+const { langue } = Astro.props;
+const x = t[langue];
+const de = (face, sauf) => projets.filter((p) => p.face === face && p.slug !== sauf);
+const [nom, texte, etat] = etabliSansPage[langue];
+---
+<Base langue={langue} titre={x.titre} description={x.description} autre={accueil(langue === 'fr' ? 'en' : 'fr')} estAccueil>
+  <div class="accroche">
+    {['pablo', 'olbap'].map((f) => <div data-pour={f}><p class="grand">{x[f].accroche}</p><p>{x[f].suite}</p></div>)}
+  </div>
+  <h1 class="mot">
+    <button id="mot" data-flip data-pablo={`pablo. ${x.retourner.olbap}`} data-olbap={`olbap. ${x.retourner.pablo}`} aria-label={`pablo. ${x.retourner.olbap}`}>
+      {[...'pablo'].map((l) => <span data-l={l}>{l}</span>)}
+    </button>
+  </h1>
+
+  <div data-pour="pablo">
+    <section>
+      <h2>{x.scent.h}</h2>
+      <p>{x.scent.p} <a href={lienProjet(langue, 'my-scent')}>{x.scent.lien}</a></p>
+      <Scent langue={langue} />
+    </section>
+    <section>
+      <h2>{x.projets}</h2>
+      <ul class="liste">
+        {de('pablo', 'my-scent').map((p) => <li><b>{nomDe(p, langue)}</b><span>{p[langue].resume}</span><span><a href={lienProjet(langue, p.slug)} aria-label={`${x.voir} : ${nomDe(p, langue)}`}>{x.voir}</a></span></li>)}
+      </ul>
+    </section>
+    <section>
+      <h2>{x.parcours}</h2>
+      <ul class="liste parcours">{x.etapes.map(([q, quoi, d]) => <li><span>{q}</span><b>{quoi}</b><span>{d}</span></li>)}</ul>
+    </section>
+  </div>
+
+  <div data-pour="olbap">
+    <section>
+      <h2>{x.vie.h}</h2>
+      <p>{x.vie.p} <a href={lienProjet(langue, 'jeu-de-la-vie')}>{x.vie.lien}</a></p>
+      <Vie langue={langue} />
+    </section>
+    <section>
+      <h2>{x.etabli}</h2>
+      <ul class="liste">
+        <li><b>{nom}</b><span>{texte}</span><span>{etat}</span></li>
+        {de('olbap', 'jeu-de-la-vie').map((p) => <li><b>{nomDe(p, langue)}</b><span>{p[langue].resume}</span><span><a href={lienProjet(langue, p.slug)} aria-label={`${x.voir} : ${nomDe(p, langue)}`}>{x.voir}</a></span></li>)}
+      </ul>
+    </section>
+  </div>
+
+  <footer slot="pied">
+    <button class="geant" data-flip><span data-pour="pablo">{x.retourner.olbap}</span><span data-pour="olbap">{x.retourner.pablo}</span></button>
+  </footer>
+</Base>
+<script>
+  const root = document.documentElement, mot = document.querySelector<HTMLElement>('#mot')!, langue = document.querySelector<HTMLAnchorElement>('#langue')!;
+  const base = langue.getAttribute('href')!;
+  const poser = (f: string) => {
+    root.dataset.face = f;
+    mot.setAttribute('aria-label', mot.dataset[f]!);
+    langue.setAttribute('href', base + (f === 'olbap' ? '#olbap' : ''));
+    document.querySelector('[name=theme-color]')!.setAttribute('content', f === 'olbap' ? '#1230e0' : '#fbfcff');
+  };
+  const demandee = () => (location.hash === '#olbap' ? 'olbap' : 'pablo');
+  const retourner = (f: string) => {
+    scrollTo({ top: 0, behavior: 'instant' });
+    const r = mot.querySelector('[data-l=b]')!.getBoundingClientRect();
+    root.style.setProperty('--x', `${r.x + r.width / 2}px`);
+    root.style.setProperty('--y', `${r.y + r.height * 0.6}px`);
+    document.startViewTransition ? document.startViewTransition(() => poser(f)) : poser(f);
+  };
+  document.querySelectorAll('[data-flip]').forEach((b) => b.addEventListener('click', () => {
+    const f = root.dataset.face === 'pablo' ? 'olbap' : 'pablo';
+    history.pushState(null, '', f === 'olbap' ? '#olbap' : location.pathname);
+    retourner(f);
+  }));
+  addEventListener('popstate', () => { if (demandee() !== root.dataset.face) retourner(demandee()); });
+  addEventListener('pageshow', () => poser(demandee()));
+  poser(demandee());
+</script>

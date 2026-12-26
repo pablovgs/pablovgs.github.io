@@ -1,0 +1,52 @@
+---
+import { t } from '../data/textes.js';
+const { langue } = Astro.props;
+const x = t[langue].scent;
+---
+<div class="demo" data-scent data-langue={langue}>
+  <form class="reglages">
+    <div>
+      <label class="lab" for="temperature"><span>{x.temp}</span><output for="temperature">12 °C</output></label>
+      <input type="range" id="temperature" name="temperature" min="-5" max="38" value="12" />
+    </div>
+    <fieldset>
+      <legend>{x.ciel}</legend>
+      <div class="choix">{x.ciels.map(([v, nom]) => <label><input type="radio" name="meteo" value={v} checked={v === 'pluie'} /><span>{nom}</span></label>)}</div>
+    </fieldset>
+    <fieldset>
+      <legend>{x.occasion}</legend>
+      <div class="choix">{x.occasions.map(([v, nom]) => <label><input type="radio" name="occasion" value={v} checked={v === 'cours'} /><span>{nom}</span></label>)}</div>
+    </fieldset>
+  </form>
+  <div>
+    <ol class="classement"></ol>
+    <div class="legende">{x.parts.map((p, i) => <span><i class={`c${i}`}></i>{p}</span>)}<span>{x.fictif}</span></div>
+  </div>
+</div>
+<script>
+  import { recommander } from '../lib/myscent.js';
+  document.querySelectorAll<HTMLElement>('[data-scent]').forEach((boite) => {
+    const l = boite.dataset.langue as 'fr' | 'en';
+    const form = boite.querySelector('form')!, liste = boite.querySelector('ol')!, sortie = boite.querySelector('output')!;
+    const lignes = new Map<string, HTMLLIElement>();
+    const classer = () => {
+      const d = new FormData(form), temp = Number(d.get('temperature'));
+      sortie.textContent = `${temp} °C`;
+      const top = recommander(temp, d.get('meteo'), d.get('occasion')).slice(0, 5);
+      liste.replaceChildren(...top.map(({ p, parts, score }) => {
+        let li = lignes.get(p.nom.fr);
+        if (!li) {
+          li = document.createElement('li');
+          li.innerHTML = `<div class="l"><span><b>${p.nom[l]}</b> <span class="doux">${p.style[l]}</span></span><span class="score"></span></div><div class="barre" aria-hidden="true">${parts.map((_, i) => `<i class="c${i}"></i>`).join('')}</div>`;
+          lignes.set(p.nom.fr, li);
+        }
+        li.querySelector('.score')!.textContent = score.toLocaleString(l, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        li.querySelectorAll<HTMLElement>('i').forEach((e, i) => (e.style.width = `${parts[i] * 10}%`));
+        return li;
+      }));
+    };
+    form.addEventListener('input', classer);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    classer();
+  });
+</script>

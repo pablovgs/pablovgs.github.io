@@ -1,0 +1,16 @@
+---
+import { t } from '../data/textes.js';
+const x = t[Astro.props.langue].vie;
+---
+<div class="vie" data-vie>
+  <canvas role="img" aria-label={x.alt}></canvas>
+  <div class="cmd">
+    <button type="button" data-lancer={x.lancer} data-pause={x.pause}>{x.lancer}</button>
+    <button type="button">{x.remettre}</button>
+    <button type="button">{x.vider}</button>
+  </div>
+</div>
+<script>
+  import { monter } from '../lib/vie.js';
+  document.querySelectorAll('[data-vie]').forEach(monter);
+</script>

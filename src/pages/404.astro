@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../data/textes.js';
+---
+<Base langue="fr" titre="Page introuvable" description={t.fr.perdu} face="olbap">
+  <div class="projet"><h1 class="titre">404</h1><p class="resume">{t.fr.perdu} <span lang="en">{t.en.perdu}</span></p></div>
+  <footer slot="pied"><a class="geant" href="/">{t.fr.accueil}</a></footer>
+</Base>
