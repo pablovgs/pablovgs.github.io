@@ -63,7 +63,7 @@ const [nom, texte, etat] = etabliSansPage[langue];
     root.dataset.face = f;
     mot.setAttribute('aria-label', mot.dataset[f]!);
     langue.setAttribute('href', base + (f === 'olbap' ? '#olbap' : ''));
-    document.querySelector('[name=theme-color]')!.setAttribute('content', f === 'olbap' ? '#1230e0' : '#fbfcff');
+    document.querySelector('[name=theme-color]')!.setAttribute('content', f === 'olbap' ? '#171d2c' : '#eceef2');
   };
   const demandee = () => (location.hash === '#olbap' ? 'olbap' : 'pablo');
   const retourner = (f: string) => {
